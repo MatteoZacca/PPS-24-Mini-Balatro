@@ -1,8 +1,6 @@
 package minibalatro
 
-import org.scalatest.funsuite.AnyFunSuite
+class MiniBalatroTest extends munit.FunSuite:
 
-class MiniBalatroTest extends AnyFunSuite:
-
-  test("the shared module is compiled and tested on this platform"):
-    assert(MiniBalatro.name == "Mini Balatro")
+  test("banner names the platform"):
+    assertEquals(MiniBalatro.banner("JVM"), "Mini Balatro on JVM")

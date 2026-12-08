@@ -1,5 +1,7 @@
 package minibalatro
 
-/** Placeholder that proves the shared module compiles on every target platform. */
+// TODO remove once the first real domain type lands
 object MiniBalatro:
   val name: String = "Mini Balatro"
+
+  def banner(platform: String): String = s"$name on $platform"
