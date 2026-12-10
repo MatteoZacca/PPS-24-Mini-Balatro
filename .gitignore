@@ -1,0 +1,21 @@
+# sbt
+target/
+project/target/
+project/project/
+.bsp/
+
+# Scala tooling
+.metals/
+.bloop/
+.scala-build/
+metals.sbt
+
+# IDE
+.idea/
+.vscode/
+
+# Scala.js / Node
+node_modules/
+
+# OS
+.DS_Store
