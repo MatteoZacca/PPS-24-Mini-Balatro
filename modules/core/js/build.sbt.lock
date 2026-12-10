@@ -1,0 +1,290 @@
+{
+  "lockVersion" : 1,
+  "timestamp" : "2026-12-08T17:51:20.869452488Z",
+  "configurations" : [
+    "compile",
+    "optional",
+    "provided",
+    "runtime",
+    "scalafix",
+    "test"
+  ],
+  "dependencies" : [
+    {
+      "org" : "com.lihaoyi",
+      "name" : "geny_sjs1_3",
+      "version" : "1.1.1",
+      "artifacts" : [
+        {
+          "name" : "geny_sjs1_3.jar",
+          "hash" : "sha1:2fc65c4c426c88e7f036db240d0082beb9bdd03e"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "com.lihaoyi",
+      "name" : "ujson_sjs1_3",
+      "version" : "4.4.3",
+      "artifacts" : [
+        {
+          "name" : "ujson_sjs1_3.jar",
+          "hash" : "sha1:880e899aafb8a9178441e13ed5ddf6cbad659230"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "com.lihaoyi",
+      "name" : "upack_sjs1_3",
+      "version" : "4.4.3",
+      "artifacts" : [
+        {
+          "name" : "upack_sjs1_3.jar",
+          "hash" : "sha1:b45a4e647cd149afdad64799825ae856a69101cc"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "com.lihaoyi",
+      "name" : "upickle-core_sjs1_3",
+      "version" : "4.4.3",
+      "artifacts" : [
+        {
+          "name" : "upickle-core_sjs1_3.jar",
+          "hash" : "sha1:5cee79e2eef37d33d2053c31e354ff90ac8c7d34"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "com.lihaoyi",
+      "name" : "upickle-implicits_sjs1_3",
+      "version" : "4.4.3",
+      "artifacts" : [
+        {
+          "name" : "upickle-implicits_sjs1_3.jar",
+          "hash" : "sha1:ad6774e79b7b2902108b6987b49a1d2ba8542b20"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "com.lihaoyi",
+      "name" : "upickle_sjs1_3",
+      "version" : "4.4.3",
+      "artifacts" : [
+        {
+          "name" : "upickle_sjs1_3.jar",
+          "hash" : "sha1:421266e9ded3f46ba899eb05cf852c538799929e"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.portable-scala",
+      "name" : "portable-scala-reflect_sjs1_2.13",
+      "version" : "1.1.3",
+      "artifacts" : [
+        {
+          "name" : "portable-scala-reflect_sjs1_2.13.jar",
+          "hash" : "sha1:23b5127fe5ce0a04908960aa6721d8b03924ee1e"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-javalib",
+      "version" : "1.23.0",
+      "artifacts" : [
+        {
+          "name" : "scalajs-javalib.jar",
+          "hash" : "sha1:734f57741b2dd7a7561141cf67f747f498de4501"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-junit-test-runtime_2.13",
+      "version" : "1.22.0",
+      "artifacts" : [
+        {
+          "name" : "scalajs-junit-test-runtime_2.13.jar",
+          "hash" : "sha1:9e9a6ab555fe1abf2b8f736f9077845595617818"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-library_2.13",
+      "version" : "1.23.0",
+      "artifacts" : [
+        {
+          "name" : "scalajs-library_2.13.jar",
+          "hash" : "sha1:38ea764ef21b37291ca4f9525ad2ef88393e831e"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-scalalib_2.13",
+      "version" : "3.10.1",
+      "artifacts" : [
+        {
+          "name" : "scalajs-scalalib_2.13.jar",
+          "hash" : "sha1:331feafdb83a9e102d3c4429b98c1823383699be"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-test-bridge_2.13",
+      "version" : "1.23.0",
+      "artifacts" : [
+        {
+          "name" : "scalajs-test-bridge_2.13.jar",
+          "hash" : "sha1:12ba96e9bad4a9e2d9ce1ed98515ec435f1b21d5"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-js",
+      "name" : "scalajs-test-interface_2.13",
+      "version" : "1.23.0",
+      "artifacts" : [
+        {
+          "name" : "scalajs-test-interface_2.13.jar",
+          "hash" : "sha1:6b6ee3383567121a9314e2d50994156459c33295"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-lang",
+      "name" : "scala-library",
+      "version" : "3.10.1",
+      "artifacts" : [
+        {
+          "name" : "scala-library.jar",
+          "hash" : "sha1:5e0cfd3ddb6263d836425cfce5371e6ea24db976"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-lang",
+      "name" : "scala3-library_3",
+      "version" : "3.10.1",
+      "artifacts" : [
+        {
+          "name" : "scala3-library_3.jar",
+          "hash" : "sha1:b5c02701b23915815dd3c25e790a77092abb39c6"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scala-lang",
+      "name" : "scala3-library_sjs1_3",
+      "version" : "3.10.1",
+      "artifacts" : [
+        {
+          "name" : "scala3-library_sjs1_3.jar",
+          "hash" : "sha1:60b8a79d9074204beb69599d0146f8eef892e9a7"
+        }
+      ],
+      "configurations" : [
+        "compile",
+        "runtime",
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scalameta",
+      "name" : "munit-diff_sjs1_3",
+      "version" : "1.3.6",
+      "artifacts" : [
+        {
+          "name" : "munit-diff_sjs1_3.jar",
+          "hash" : "sha1:c942f03a0509ccbf17c0a0fecc4982cef3a8ef4a"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    },
+    {
+      "org" : "org.scalameta",
+      "name" : "munit_sjs1_3",
+      "version" : "1.3.6",
+      "artifacts" : [
+        {
+          "name" : "munit_sjs1_3.jar",
+          "hash" : "sha1:47634162eec22795a3dea607a3b02d9327cf73bd"
+        }
+      ],
+      "configurations" : [
+        "test"
+      ]
+    }
+  ]
+}
