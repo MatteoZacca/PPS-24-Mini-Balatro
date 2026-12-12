@@ -1,0 +1,68 @@
+# 1. Development Process
+
+## 1.1 Metodologia Agile, Ruoli e Divisione dei Task
+
+## 1.2 Meeting, Interazioni e Tracciamento del Processo
+
+## 1.3 Revisione dei Task e Definition of Done (DoD)
+
+Nessun task viene integrato direttamente nei branch principali. Ogni modifica segue un flusso strutturato di revisione:
+
+1. Apertura di una **Pull Request** dal branch di task verso `develop`, collegata alla relativa *Issue* di GitHub Projects.
+2. Superamento obbligatorio di tutti i check automatici della pipeline CI (formattazione, analisi statica, lockfile delle dipendenze, suite di test su matrice multi-OS/multi-runtime, coverage e compilazione della relazione).
+3. **Peer Review** da parte di almeno un altro membro del team.
+
+Un requisito si considera **Done** solo quando soddisfa la **DoD Globale** definita nella Sezione 2.3 (criteri di accettazione coperti da test paralleli eseguibili anche in locale, analisi statica senza errori, PR approvata con commit conforme a *Conventional Commits*, documentazione e backlog allineati).
+
+## 1.4 Strategia DVCS, Branching e Merge
+
+Il codice sorgente e la documentazione sono tracciati tramite **Git** sul repository GitHub **`PPS-24-Mini-Balatro`**.
+
+### Modello di Branching
+È stato adottato un modello a tre livelli semplificato:
+
+* **`main` (protetto):** Rappresenta lo stato stabile e rilasciabile del software. Ogni aggiornamento di `main` corrisponde a un punto di rilascio verificato ed è l'unico branch monitorato per il rilascio automatico.
+* **`develop` (protetto):** Branch di integrazione continua dello sprint corrente, su cui convergono tutti i task completati e verificati prima della promozione in produzione.
+* **Branch di task a vita breve (diramati da `develop`):** Nominati con prefisso semantico coerente con il tipo di intervento (`feat/<nome>`, `fix/<nome>`, `refactor/<nome>`, `docs/<nome>`, `test/<nome>`, `ci/<nome>`), creati per un singolo task atomico ed eliminati dopo il merge.
+
+### Commits Convention
+Tutti i commit adottano la specifica **Conventional Commits** (`type[(scope)][!]: description` con eventuale footer `BREAKING CHANGE:`), documentata operativamente nel file `CONTRIBUTING.md`:
+
+* **Tipi adottati e impatto sul versionamento:**
+
+| Tipo | Descrizione | Esempio in *Mini-Balatro* | Impatto SemVer |
+| :--- | :--- | :--- | :---: |
+| `feat` | Introduce una nuova funzionalità visibile all'utente o una nuova capacità applicativa/di dominio. | `feat(scoring): implementare la pipeline deterministica Chips x Mult` | `MINOR` |
+| `fix` | Corregge un bug o un comportamento errato nel codice di produzione senza introdurre nuove funzionalità. | `fix(encounter): impedire lo scarto con DiscardsRemaining pari a zero` | `PATCH` |
+| `perf` | Migliora le prestazioni o l'efficienza computazionale a parità di comportamento funzionale. | `perf(scoring): ottimizzare la classificazione delle combinazioni PokerHand` | `PATCH` |
+| `docs` | Aggiunge o aggiorna esclusivamente documentazione, commenti Scaladoc o capitoli della relazione. | `docs(report): aggiornare il glossario in 02-requirements.md` | `PATCH` |
+| `refactor` | Ristruttura il codice interno (leggibilità, idiomaticità Scala 3, pulizia architetturale) senza alterare funzionalità né correggere bug. | `refactor(economy): estrarre ShopFactory dal servizio applicativo` | *Nessuno* |
+| `test` | Aggiunge, estende o corregge suite di test automatici (unitari, property-based, integrazione o E2E) senza modificare il codice di produzione. | `test(scoring): aggiungere proprietà ScalaCheck sulla non-commutatività` | *Nessuno* |
+| `style` | Applica modifiche puramente formali o di formattazione che non incidono sulla semantica (es. adeguamento a `scalafmt`, ordinamento import). | `style(shared): applicare formattazione scalafmt sui Value Object` | *Nessuno* |
+| `build` | Modifica la configurazione di build, la dichiarazione o il locking delle dipendenze o il packaging degli artefatti. | `build(deps): aggiornare la versione di Laminar in build.sbt` | *Nessuno* |
+| `ci` | Modifica i workflow, gli script o le matrici delle pipeline di Continuous Integration e Continuous Delivery. | `ci(workflows): aggiungere matrice Windows e macOS in ci.yml` | *Nessuno* |
+| `chore` | Esegue attività di manutenzione ordinaria del repository o tracciamento di processo che non toccano sorgenti, test o pipeline. | `chore(process): registrare sprint-2-review.md` | *Nessuno* |
+
+* **Breaking Changes (`!` / `BREAKING CHANGE:`):** L'aggiunta del carattere `!` prima dei due punti (es. `feat!(storage): ...`) oppure la presenza del footer `BREAKING CHANGE:` segnala una modifica incompatibile rispetto alla *Public API* dichiarata e innesca automaticamente l'incremento di versione `MAJOR`.
+* **Scope ammessi:** `scoring`, `encounter`, `economy`, `progression`, `shared`, `jvm`, `js`, `e2e`, `ci`, `report`, `process`.
+
+### Merge Strategy
+La strategia di merge si differenzia in base alla natura del branch sorgente:
+
+* **Da branch di task a `develop` — *Rebase and Merge* (con commit atomici) o *Squash and Merge*:** Per i branch di task brevi e successivamente eliminati, i commit vengono consolidati (tramite *Squash* sulla PR oppure *interactive rebase* locale prima del *Rebase and Merge*) affinché ogni task produca commit coerenti, atomici e conformi a *Conventional Commits*.
+* **Da `develop` a `main` — *Merge Commit* (`--no-ff`) / *Fast-Forward* (mai *Squash*):** Un *Merge Commit* preserva sia l'allineamento storico tra `develop` e `main`, sia la visibilità integrale di tutti i commit `feat`/`fix`/`BREAKING CHANGE` necessari al calcolo automatico della versione e alla generazione del changelog.
+
+## 1.5 Software Versioning
+
+Il progetto adotta **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`) con politica **no-retract** (un artefatto rilasciato non viene mai sovrascritto o ritirato; eventuali correzioni generano una nuova versione).
+
+* **Calcolo Automatico della Versione e Canali di Rilascio:**
+  * **Pre-release su `develop` (`X.Y.Z-beta.N`):** Durante gli sprint, ogni integrazione rilevante (`feat`, `fix`, `perf`, `docs`) su `develop` innesca `semantic-release` in modalità pre-release (`1.0.0-beta.1`, `1.0.0-beta.2`, ...). In conformità con Semantic Versioning 2.0.0, l'identificativo di pre-release segnala esplicitamente uno stato instabile prima del consolidamento della *Public API*, garantendo al contempo rilasci multipli verificabili lungo tutto il ciclo di sviluppo.
+  * **Rilasci stabili su `main` (`X.Y.Z`):** La promozione di `develop` su `main` tramite *Merge Commit* avviene al consolidamento della *Public API* e dell'MVP completo (rilascio `1.0.0`), e successivamente per ogni incremento stabile (`MINOR`, `PATCH` o `MAJOR`).
+  * **Build locali e Pull Request (non rilasciate):** `build.sbt` deriva automaticamente una versione SemVer-compatibile dallo stato DVCS tramite `git describe` (`T-C+H` / `T.C+H`), garantendo la tracciabilità di ogni artefatto intermedio.
+
+## 1.6 Strumenti di Build, Qualità del Software e CI/CD
+
+## 1.7 Scelta della Licenza
+
+## 1.8 Dichiarazione sull'Uso di Strumenti GenAI e Agenti
