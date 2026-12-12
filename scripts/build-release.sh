@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Builds versioned release artifacts into ./dist for semantic-release.
+# Usage: ./scripts/build-release.sh <semver-version>
+# Requires: sbt, zip, and (once docs/report/0*.md exists) pandoc + texlive-latex-recommended.
 set -euo pipefail
 
 VERSION="$1"
