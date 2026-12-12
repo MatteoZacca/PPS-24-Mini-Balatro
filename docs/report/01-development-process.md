@@ -56,9 +56,10 @@ La strategia di merge si differenzia in base alla natura del branch sorgente:
 
 Il progetto adotta **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`) con politica **no-retract** (un artefatto rilasciato non viene mai sovrascritto o ritirato; eventuali correzioni generano una nuova versione).
 
-* **Calcolo Automatico della Versione:**
-    * **Rilasci ufficiali su `main`:** Affidati a **`semantic-release`** (`release.config.js`), che analizza automaticamente tutti i commit convenzionali aggiunti dall'ultimo tag su `main`: `feat` incrementa `MINOR`, `fix`/`perf`/`docs` incrementa `PATCH` (includendo `docs` per garantire la pubblicazione automatica del PDF aggiornato della relazione), `!` o `BREAKING CHANGE:` incrementa `MAJOR`, mentre i tipi puramente interni (`refactor`, `test`, `ci`, `chore`, `style`, `build`) non producono nuovi rilasci.
-    * **Build locali e Pull Request (non rilasciate):** `build.sbt` deriva automaticamente una versione SemVer-compatibile dallo stato DVCS tramite `git describe` (`T-C+H`), garantendo tracciabilità anche sugli artefatti intermedi.
+* **Calcolo Automatico della Versione e Canali di Rilascio:**
+  * **Pre-release su `develop` (`X.Y.Z-beta.N`):** Durante gli sprint, ogni integrazione rilevante (`feat`, `fix`, `perf`, `docs`) su `develop` innesca `semantic-release` in modalità pre-release (`1.0.0-beta.1`, `1.0.0-beta.2`, ...). In conformità con Semantic Versioning 2.0.0, l'identificativo di pre-release segnala esplicitamente uno stato instabile prima del consolidamento della *Public API*, garantendo al contempo rilasci multipli verificabili lungo tutto il ciclo di sviluppo.
+  * **Rilasci stabili su `main` (`X.Y.Z`):** La promozione di `develop` su `main` tramite *Merge Commit* avviene al consolidamento della *Public API* e dell'MVP completo (rilascio `1.0.0`), e successivamente per ogni incremento stabile (`MINOR`, `PATCH` o `MAJOR`).
+  * **Build locali e Pull Request (non rilasciate):** `build.sbt` deriva automaticamente una versione SemVer-compatibile dallo stato DVCS tramite `git describe` (`T-C+H` / `T.C+H`), garantendo la tracciabilità di ogni artefatto intermedio.
 
 ## 1.6 Strumenti di Build, Qualità del Software e CI/CD
 

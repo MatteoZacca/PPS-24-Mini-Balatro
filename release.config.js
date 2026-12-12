@@ -1,5 +1,9 @@
 module.exports = {
-    branches: ["main"],
+    branches: [
+        "main",
+        // Cut beta pre-releases on develop until the Public API stabilizes at 1.0.0
+        { name: "develop", prerelease: "beta"}
+    ],
     plugins: [
         [
             "@semantic-release/commit-analyzer",
@@ -9,6 +13,7 @@ module.exports = {
                     { type: "feat", release: "minor" },
                     { type: "fix", release: "patch" },
                     { type: "perf", release: "patch" },
+                    // Map docs -> patch so report-only updates still publish a fresh PDF artifact
                     { type: "docs", release: "patch" }
                 ]
             }

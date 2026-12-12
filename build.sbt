@@ -1,23 +1,27 @@
 import scala.sys.process.{Process, ProcessLogger}
 import scala.util.Try
 
+// Derives a SemVer-compatible version from Git state for local/PR builds.
+// Official CI releases inject RELEASE_VERSION instead.
+// --long guarantees "<tag>-<count>-g<hash>" even on exact tags; hyphenated
+// pre-release tags (e.g. 1.0.0-beta.1) append ".<count>+<hash>" to stay valid SemVer.
 def dvcsFallbackVersion(): String = {
   val silent    = ProcessLogger(_ => (), _ => ())
   val described = Try(
     Process(Seq("git", "describe", "--tags", "--long", "--abbrev=7")).!!(silent).trim
   ).toOption
 
-  described match {
-    case Some(raw) =>
-      // Converts "v1.0.0-3-ga1b2c3d" -> SemVer "1.0.0-3+a1b2c3d" (or "1.0.0" if 0 commits ahead)
-      raw.split("-") match {
-        case Array(tag, "0", _)    => tag.stripPrefix("v")
-        case Array(tag, cnt, hash) => s"${tag.stripPrefix("v")}-$cnt+${hash.stripPrefix("g")}"
-        case _                     => "0.1.0-local"
-      }
+  val gitDescribePattern = """^v?(.+)-(\d+)-g([0-9a-f]+)$""".r
 
+  described match {
+    case Some(gitDescribePattern(tag, "0", _)) =>
+      tag
+    case Some(gitDescribePattern(tag, cnt, hash)) =>
+      // If tag already has a pre-release suffix (e.g. "1.0.0-beta.1"), append ".3+hash"
+      if (tag.contains("-")) s"$tag.$cnt+$hash" else s"$tag-$cnt+$hash"
+    case Some(_) =>
+      "0.1.0-local"
     case None =>
-      // Fallback before the first Git tag exists (e.g., shallow clone or brand-new repo)
       val ts = Try(
         Process(Seq("git", "log", "-n1", "--date=format:%Y%m%dT%H%M%S", "--format=%cd"))
           .!!(silent)
