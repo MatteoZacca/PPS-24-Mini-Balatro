@@ -1,8 +1,8 @@
 {
   "name": "pps-24-mini-balatro",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "Automated release tooling for Mini-Balatro",
   "directories": {
     "doc": "docs"
   },
@@ -13,9 +13,6 @@
     "type": "git",
     "url": "git+https://github.com/MatteoZacca/PPS-24-Mini-Balatro.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "bugs": {
     "url": "https://github.com/MatteoZacca/PPS-24-Mini-Balatro/issues"
   },
@@ -24,6 +21,5 @@
     "@semantic-release/exec": "^7.1.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "semantic-release": "^25.0.9"
-  },
-  "private": "true"
+  }
 }
