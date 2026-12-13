@@ -9,7 +9,7 @@
 Nessun task viene integrato direttamente nei branch principali. Ogni modifica segue un flusso strutturato di revisione:
 
 1. Apertura di una **Pull Request** dal branch di task verso `develop`, collegata alla relativa *Issue* di GitHub Projects.
-2. Superamento obbligatorio di tutti i check automatici della pipeline CI (formattazione, analisi statica, lockfile delle dipendenze, suite di test su matrice multi-OS/multi-runtime, coverage e compilazione della relazione).
+2. Superamento obbligatorio di tutti i check automatici della pipeline CI (formattazione `scalafmt`, verifica degli header di licenza `sbt-header`, analisi statica `scalafix`, suite di test JVM/Scala.js su matrice multi-OS/multi-JDK, assemblaggio del Fat JAR, coverage e conformità del titolo PR a *Conventional Commits*); la compilazione della relazione PDF e la verifica del lockfile `package-lock.json` vengono eseguite nella pipeline di rilascio (`release.yml`).
 3. **Peer Review** da parte di almeno un altro membro del team.
 
 Un requisito si considera **Done** solo quando soddisfa la **DoD Globale** definita nella Sezione 2.3 (criteri di accettazione coperti da test paralleli eseguibili anche in locale, analisi statica senza errori, PR approvata con commit conforme a *Conventional Commits*, documentazione e backlog allineati).
@@ -21,8 +21,8 @@ Il codice sorgente e la documentazione sono tracciati tramite **Git** sul reposi
 ### Modello di Branching
 È stato adottato un modello a tre livelli semplificato:
 
-* **`main` (protetto):** Rappresenta lo stato stabile e rilasciabile del software. Ogni aggiornamento di `main` corrisponde a un punto di rilascio verificato ed è l'unico branch monitorato per il rilascio automatico.
-* **`develop` (protetto):** Branch di integrazione continua dello sprint corrente, su cui convergono tutti i task completati e verificati prima della promozione in produzione.
+- **`main` (protetto):** Rappresenta lo stato stabile e rilasciabile del software. Ogni promozione su `main` corrisponde a un punto di rilascio stabile verificato (`X.Y.Z`) gestito da `semantic-release`.
+- **`develop` (protetto):** Branch di integrazione continua dello sprint corrente, su cui convergono tutti i task completati e verificati prima della promozione in produzione; ogni integrazione rilasciabile pubblica automaticamente una *pre-release* (`X.Y.Z-beta.N`).
 * **Branch di task a vita breve (diramati da `develop`):** Nominati con prefisso semantico coerente con il tipo di intervento (`feat/<nome>`, `fix/<nome>`, `refactor/<nome>`, `docs/<nome>`, `test/<nome>`, `ci/<nome>`), creati per un singolo task atomico ed eliminati dopo il merge.
 
 ### Commits Convention
@@ -44,15 +44,20 @@ Tutti i commit adottano la specifica **Conventional Commits** (`type[(scope)][!]
 | `chore` | Esegue attività di manutenzione ordinaria del repository o tracciamento di processo che non toccano sorgenti, test o pipeline. | `chore(process): registrare sprint-2-review.md` | *Nessuno* |
 
 * **Breaking Changes (`!` / `BREAKING CHANGE:`):** L'aggiunta del carattere `!` prima dei due punti (es. `feat!(storage): ...`) oppure la presenza del footer `BREAKING CHANGE:` segnala una modifica incompatibile rispetto alla *Public API* dichiarata e innesca automaticamente l'incremento di versione `MAJOR`.
-* **Scope ammessi:** `scoring`, `encounter`, `economy`, `progression`, `shared`, `jvm`, `js`, `e2e`, `ci`, `report`, `process`.
+* **Scope ammessi:** `scoring`, `encounter`, `economy`, `progression`, `shared`, `jvm`, `js`, `e2e`, `ci`, `report`, `process`, `readme`, `contributing`, `license`, `deps`, `release`, `version`.
 
 ### Merge Strategy
 La strategia di merge si differenzia in base alla natura del branch sorgente:
 
 * **Da branch di task a `develop` — *Rebase and Merge* (con commit atomici) o *Squash and Merge*:** Per i branch di task brevi e successivamente eliminati, i commit vengono consolidati (tramite *Squash* sulla PR oppure *interactive rebase* locale prima del *Rebase and Merge*) affinché ogni task produca commit coerenti, atomici e conformi a *Conventional Commits*.
-* **Da `develop` a `main` — *Merge Commit* (`--no-ff`) / *Fast-Forward* (mai *Squash*):** Un *Merge Commit* preserva sia l'allineamento storico tra `develop` e `main`, sia la visibilità integrale di tutti i commit `feat`/`fix`/`BREAKING CHANGE` necessari al calcolo automatico della versione e alla generazione del changelog.
+* **Da `develop` a `main` — *Merge Commit* (`--no-ff`, mai *Squash*):** Un *Merge Commit* preserva sia l'allineamento storico tra `develop` e `main`, sia la visibilità integrale di tutti i commit `feat`/`fix`/`BREAKING CHANGE` necessari al calcolo automatico della versione e alla generazione del changelog. Subito dopo il tagging stabile su `main`, una PR di riallineamento `main` → `develop` (anch'essa tramite *Merge Commit*) propaga il tag stabile su `develop` per le successive pre-release.
 
 ## 1.5 Software Versioning
+
+- **Dichiarazione della *Public API*:** Ai fini di Semantic Versioning 2.0.0, la *Public API* di *Mini-Balatro* comprende:
+  1. I flag da riga di comando e la grammatica dei comandi interattivi della CLI.
+  2. Lo schema JSON dei salvataggi persistiti (`RunSnapshotDto`, versionato tramite campo `schemaVersion`).
+  3. Le interfacce pubbliche del modulo `core` e i tipi del *Published Language*.
 
 Il progetto adotta **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`) con politica **no-retract** (un artefatto rilasciato non viene mai sovrascritto o ritirato; eventuali correzioni generano una nuova versione).
 
@@ -62,6 +67,27 @@ Il progetto adotta **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-PRERELEASE
   * **Build locali e Pull Request (non rilasciate):** `build.sbt` deriva automaticamente una versione SemVer-compatibile dallo stato DVCS tramite `git describe` (`T-C+H` / `T.C+H`), garantendo la tracciabilità di ogni artefatto intermedio.
 
 ## 1.6 Strumenti di Build, Qualità del Software e CI/CD
+
+### Build Multi-Piattaforma
+Il build system è gestito tramite **sbt `1.13.2`** e **Scala `3.10.1`**, organizzato in tre moduli principali:
+- **`core` (`sbt-scalajs` / `sbt-scalajs-crossproject`):** Cross-compilato per JVM e Scala.js, ospita dominio e layer applicativo puri.
+- **`jvm-app` (`sbt-assembly`):** Produce un Fat JAR eseguibile auto-contenuto (`mini-balatro-<version>.jar`).
+- **`js-app` (`ScalaJSPlugin`):** Compila il bundle browser ottimizzato tramite `jsApp/fullLinkJS`.
+
+### Quality Gates Locali e Analisi Statica
+La coerenza stilistica e l'idiomaticità funzionale sono imposte tramite alias sbt condivisi tra sviluppo locale e CI:
+- **Compilazione rigorosa:** I flag `-deprecation`, `-feature`, `-unchecked`, `-Wunused:all` e `-Werror` trasformano ogni warning in errore bloccante.
+- **Formattazione e licenze (`sbt fmtCheck`):** Verifica congiuntamente `sbt-scalafmt` (dialetto `scala3`, `maxColumn = 100`) e la presenza degli header GPLv3 (`sbt-header`).
+- **Analisi statica (`sbt lint`):** Esegue `sbt-scalafix` (con `SemanticDB` abilitato) applicando `OrganizeImports`, `RedundantSyntax` e il divieto esplicito di costrutti non idiomatici (`var`, `null`, `return`, `while`).
+- **Test e coverage (`sbt test`, `sbt coverageJvm`):** Suite `MUnit` eseguite in parallelo su JVM e Scala.js (via Node.js 22), con report di copertura JVM tramite `sbt-scoverage`.
+
+### Pipeline CI/CD (GitHub Actions)
+- **Continuous Integration (`.github/workflows/ci.yml`):** Attivata su ogni Pull Request e sui push verso `develop`/`main` con permessi minimi (`contents: read`). Esegue:
+  1. **`Format and lint`:** `sbt fmtCheck lint` su Ubuntu/JDK 21, configurando Coursier sul mirror Google di Maven Central (`mirror.properties`) con `COURSIER_MAX_THROTTLE_WAIT=30s` per mitigare eventuali rallentamenti da rate-limiting HTTP 429 sui runner condivisi.
+  2. **`Test`:** Matrice `ubuntu-latest`/`windows-latest` × JDK `17`/`21` che esegue `sbt test` (JVM + Scala.js) e verifica l'assemblaggio del Fat JAR (`jvmApp/assembly`) su JDK 21.
+  3. **`Coverage`:** Genera e carica come artefatto il report Scoverage (`coverage-report`).
+  4. **`Conventional PR title`:** Valida la conformità del titolo PR a *Conventional Commits* per i merge verso `develop`.
+- **Continuous Delivery (`.github/workflows/release.yml`):** Attivata sui push su `develop` e `main` (`cancel-in-progress: false`). Dopo il job `verify` (`sbt fmtCheck lint test`), clona la storia Git completa (`fetch-depth: 0`), installa le dipendenze bloccate (`npm ci`) e avvia `semantic-release`, che invoca `scripts/build-release.sh` per compilare e allegare alla GitHub Release il Fat JAR versionato, lo ZIP Scala.js e il PDF della relazione generato via `pandoc`/`LaTeX`.
 
 ## 1.7 Scelta della Licenza
 Distribuire software senza una licenza esplicita lo lascia integralmente coperto da copyright, rendendolo di fatto legalmente inutilizzabile da terzi; allo stesso modo, redigere una licenza personalizzata senza supporto legale espone al rischio di conflitti con normative nazionali differenti. Per questo motivo il team ha adottato una licenza FOSS consolidata: la **GNU General Public License v3.0 (`GPL-3.0-only`)**.
