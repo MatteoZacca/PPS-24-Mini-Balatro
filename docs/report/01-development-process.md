@@ -64,5 +64,27 @@ Il progetto adotta **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-PRERELEASE
 ## 1.6 Strumenti di Build, Qualità del Software e CI/CD
 
 ## 1.7 Scelta della Licenza
+Distribuire software senza una licenza esplicita lo lascia integralmente coperto da copyright, rendendolo di fatto legalmente inutilizzabile da terzi; allo stesso modo, redigere una licenza personalizzata senza supporto legale espone al rischio di conflitti con normative nazionali differenti. Per questo motivo il team ha adottato una licenza FOSS consolidata: la **GNU General Public License v3.0 (`GPL-3.0-only`)**.
+
+#### Motivazione della Scelta e Confronto con le Alternative
+
+La scelta della **GNU GPLv3** risponde all'obiettivo di garantire che *Mini-Balatro* rimanga software libero (*free as in speech*) e *open source* lungo l'intero ciclo di vita di eventuali opere derivate: grazie al meccanismo di **copyleft forte**, chiunque modifichi o ridistribuisca il progetto è tenuto a rilasciare le modifiche sotto una licenza compatibile, preservando le stesse libertà originarie.
+(Nota: Siccome GPLv3 riguarda prettamente il codice sorgente, è possibile adottare Creative Commons licenses per artefatti documentali e risorse grafiche separate)
+Sono state valutate e scartate le seguenti alternative:
+
+#### Compatibilità delle Dipendenze e Distribuzione
+
+* **Dipendenze di ecosistema:** La toolchain e le librerie adottate (`Scala 3`, `Scala.js`, `MUnit`, e le dipendenze previste con licenze Apache 2.0, MIT o BSD) risultano compatibili con la licenza GPLv3 (a differenza della GPLv2, la GPLv3 è compatibile con Apache 2.0). Il team evita l'introduzione di dipendenze *runtime* con licenze incompatibili.
+* **Distribuzione dei binari:** Gli artefatti compilati pubblicati nelle GitHub Releases (JVM Fat JAR e bundle Scala.js) sono distribuiti direttamente accanto ai tag Git del codice sorgente corrispondente e accompagnati dal testo integrale della licenza.
+* **Risorse di terze parti:** Sebbene il design sia ispirato a *Balatro*, il repository non include asset grafici, audio o marchi registrati dell'opera commerciale originale.
+
+#### Applicazione Tecnica e Verifica Automatica in CI
+
+Per evitare configurazioni legate a un singolo IDE (come i profili locali di IntelliJ IDEA, inefficaci per collaboratori su altri editor) e prevenire dimenticanze durante gli sprint, la gestione della licenza è stata automatizzata a livello di build e pipeline:
+
+1. **Testo integrale (`LICENSE`):** Il file `LICENSE` nella root contiene il testo ufficiale e inalterato della GNU GPLv3, referenziato esplicitamente nel `README.md`.
+2. **Header automatizzati (`sbt-header`):** Il plugin `com.github.sbt:sbt-header` in `project/plugins.sbt` e la chiave `ThisBuild / headerLicense` in `build.sbt` applicano in modo uniforme l'intestazione di copyright GPLv3 a tutti i sorgenti Scala (`Compile` e `Test`, JVM e JS) tramite l'alias `sbt headerCreate`, documentato in `CONTRIBUTING.md`.
+3. **Controllo bloccante in CI/CD:** Il task `headerCheckAll` è integrato nell'alias `fmtCheck` (`scalafmtCheckAll; scalafmtSbtCheck; headerCheckAll`), eseguito su ogni Pull Request (`.github/workflows/ci.yml`) e prima di ogni rilascio (`.github/workflows/release.yml`).
+4. **Coerenza dei metadati:** L'identificativo SPDX `GPL-3.0-only` è dichiarato in modo allineato in `build.sbt` (`ThisBuild / licenses`) e `package.json` (`"license": "GPL-3.0-only"`).
 
 ## 1.8 Dichiarazione sull'Uso di Strumenti GenAI e Agenti
