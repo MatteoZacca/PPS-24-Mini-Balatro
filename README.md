@@ -69,4 +69,4 @@ For Semantic Versioning purposes, *Mini-Balatro*'s declared **Public API** consi
 
 * **Workflow, branching, and Conventional Commits:** See [CONTRIBUTING.md](CONTRIBUTING.md).
 * **AI agent rules and disclosures:** See `AGENTS.md` and `AI-DECLARATION.md` *(once added)*.
-* **License:** See `LICENSE` *(once added)*.
+* **License:** Licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).
