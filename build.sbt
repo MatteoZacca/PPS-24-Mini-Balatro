@@ -31,9 +31,31 @@ def dvcsFallbackVersion(): String = {
   }
 }
 
-ThisBuild / scalaVersion      := "3.10.1"
-ThisBuild / organization      := "it.unibo.pps"
-ThisBuild / version           := sys.env.getOrElse("RELEASE_VERSION", dvcsFallbackVersion())
+ThisBuild / scalaVersion := "3.10.1"
+ThisBuild / organization := "it.unibo.pps"
+ThisBuild / version      := sys.env.getOrElse("RELEASE_VERSION", dvcsFallbackVersion())
+ThisBuild / licenses     := Seq(
+  "GPL-3.0-only" -> url("https://www.gnu.org/licenses/gpl-3.0.en.html")
+)
+ThisBuild / headerLicense := Some(
+  HeaderLicense.Custom(
+    """|Mini-Balatro - A cross-platform Scala 3 roguelike poker deckbuilder.
+       |Copyright (C) 2026 Matteo Zaccarini, Yosberto Baro, Eleonora Falconi
+       |
+       |This program is free software: you can redistribute it and/or modify
+       |it under the terms of the GNU General Public License as published by
+       |the Free Software Foundation, version 3 of the License.
+       |
+       |This program is distributed in the hope that it will be useful,
+       |but WITHOUT ANY WARRANTY; without even the implied warranty of
+       |MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+       |GNU General Public License for more details.
+       |
+       |You should have received a copy of the GNU General Public License
+       |along with this program.  If not, see <https://www.gnu.org/licenses/>.
+       |""".stripMargin
+  )
+)
 ThisBuild / semanticdbEnabled := true
 
 val munitVersion   = "1.3.6"
@@ -88,6 +110,7 @@ lazy val jsApp = project
     jsEnv := new org.scalajs.jsenv.jsdomnodejs.JSDOMNodeJSEnv()
   )
 
-addCommandAlias("fmtCheck", "scalafmtCheckAll; scalafmtSbtCheck")
+addCommandAlias("headerCreate", "headerCreateAll")
+addCommandAlias("fmtCheck", "scalafmtCheckAll; scalafmtSbtCheck; headerCheckAll")
 addCommandAlias("lint", "scalafixAll --check")
 addCommandAlias("coverageJvm", "coverage; coreJVM/test; jvmApp/test; coverageAggregate")
