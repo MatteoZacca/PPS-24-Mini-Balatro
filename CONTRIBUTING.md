@@ -80,10 +80,10 @@ All commits merged into `develop` and `main` (and all PR titles targeting `devel
 Before opening a Pull Request, run all local checks—these match the mandatory CI gates in `.github/workflows/ci.yml`:
 
 ```bash
-# Auto-format Scala sources and build.sbt
-sbt scalafmtAll scalafmtSbt
+# Attach GPLv3 license headers to new files and auto-format Scala sources and build.sbt
+sbt headerCreate scalafmtAll scalafmtSbt
 
-# Verify formatting, Scalafix rules, and cross-platform tests (JVM + Scala.js)
+# Verify formatting, license headers, Scalafix rules, and cross-platform tests (JVM + Scala.js)
 sbt fmtCheck lint test
 
 # Optional: verify JVM coverage and Fat JAR assembly
