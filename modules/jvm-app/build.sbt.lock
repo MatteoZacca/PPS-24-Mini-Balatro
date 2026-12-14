@@ -1,6 +1,6 @@
 {
   "lockVersion" : 1,
-  "timestamp" : "2026-12-08T17:51:20.873525718Z",
+  "timestamp" : "2026-12-14T08:56:48.465437646Z",
   "configurations" : [
     "compile",
     "optional",
@@ -103,21 +103,6 @@
       "configurations" : [
         "compile",
         "runtime",
-        "test"
-      ]
-    },
-    {
-      "org" : "it.unibo.pps",
-      "name" : "mini-balatro-core_3",
-      "version" : "0.1.0-SNAPSHOT",
-      "artifacts" : [
-      ],
-      "configurations" : [
-        "compile",
-        "optional",
-        "provided",
-        "runtime",
-        "scalafix",
         "test"
       ]
     },

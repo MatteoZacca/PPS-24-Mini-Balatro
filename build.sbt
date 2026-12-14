@@ -42,7 +42,9 @@ val laminarVersion = "17.2.1"
 
 val commonSettings = Seq(
   scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Wunused:all", "-Werror"),
-  libraryDependencies += "org.scalameta" %%% "munit" % munitVersion % Test
+  libraryDependencies += "org.scalameta" %%% "munit" % munitVersion % Test,
+  // our own modules are not third-party dependencies, so the lock files leave them out
+  dependencyLockModuleFilter := moduleFilter(organization = "it.unibo.pps")
 )
 
 lazy val root = project
