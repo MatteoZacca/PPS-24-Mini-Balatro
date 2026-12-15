@@ -4,7 +4,6 @@ import minibalatro.economy.domain.*
 import minibalatro.shared.*
 import upickle.default.*
 
-/** JSON codecs owned by Economy (presentation ring only). */
 object EconomyJson:
   given ReadWriter[Dollars]                                     = ???
   given ReadWriter[CashOut]                                     = ???
