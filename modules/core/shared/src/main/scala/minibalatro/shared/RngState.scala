@@ -1,7 +1,6 @@
 package minibalatro.shared
 
-// SplitMix64 (Steele, Lea, Flood, OOPSLA 2014; same mix as Java's SplittableRandom).
-// Pure 64-bit Long arithmetic gives identical results on JVM and Scala.js.
+// SplitMix64 (https://prng.di.unimi.it/splitmix.c): identical 64-bit Long math on JVM and JS.
 opaque type RngState = Long
 
 object RngState:
