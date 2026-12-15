@@ -26,13 +26,23 @@ trait Trigger
 /** Predicate deciding whether a Joker rule fires. Concrete condition cases belong to Scoring. */
 trait Condition
 
-/** Agreed rule effects shared across the team design. */
+/** Quantity produced by a scoring effect: a fixed number, a state-based amount (Banner, Raised
+  * Fist), or the Joker's own counter (Green Joker).
+  */
+enum Amount:
+  case Fixed(value: Int)
+  case PerDiscard(each: Int)
+  case CardChipsTimes(factor: Int)
+  case Counter
+
+/** Declarative rule effects interpreted by Scoring (constructed via Part 1's internal Scala 3 Joker
+  * DSL).
+  */
 enum Effect:
-  case AddChips(amount: Int)
-  case AddMult(amount: Int)
+  case AddChips(amount: Amount)
+  case AddMult(amount: Amount)
   case TimesMult(factor: Double)
   case CounterAdd(delta: Int)
-  case AddMultFromCounter
 
 /** Single declarative rule attached to a Joker. */
 final case class Rule(on: Trigger, when: Condition, effect: Effect)
