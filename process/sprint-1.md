@@ -29,5 +29,5 @@ Definire requisiti, architettura, build multi-piattaforma, pipeline CI/CD, strut
 - **Residui / in chiusura all'inizio dello Sprint 2:**
   - Merge di PR #6 (dopo rebase), PR #7, PR #8 e di questa PR su `develop`.
   - Assegnazione definitiva delle 3 parti di sviluppo (`TBD` in `process/sprint-2.md`).
-  - Decisione congiunta su `Banner` e `Raised Fist` nel sistema di regole dei Joker (`ScoringInput` include già `discardsRemaining` per non rompere il confine in seguito).
+  - `Banner` e `Raised Fist` chiusi nel design tramite `Amount` (`PerDiscard`, `CardChipsTimes`) e il DSL interno Scala 3 dei Joker in Parte 1 (`ScoringInput` include già `discardsRemaining`).
   - Ripartizione dei task SPE residui (Docker per la CLI, pubblicazione pagina web statica, `AI-DECLARATION.md` e `AGENTS.md`).

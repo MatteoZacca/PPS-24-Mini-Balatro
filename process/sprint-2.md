@@ -9,9 +9,8 @@ Implementare una versione minima di ciascuna delle 3 parti che si colleghi attra
 - **Prerequisiti in chiusura:** merge su `develop` delle PR #6, #7, #8 e della cartella `process/`.
 - **Decisioni aperte da chiudere nella prima call di sprint:**
   1. **Assegnazione delle 3 parti:** confermare chi prende Parte 1, Parte 2 e Parte 3.
-  2. **Banner e Raised Fist:** scegliere se sostituire i due Joker, usare condizioni più ricche con i 5 effetti attuali, oppure estendere il sistema di regole con quantità dipendenti dallo stato.
-  3. **Task SPE residui:** assegnare Docker (container terminale + test), pubblicazione della pagina web statica (GitHub Pages) e stesura condivisa di `AI-DECLARATION.md` / `AGENTS.md`.
-  4. **Domanda per i docenti:** chiarire come si calcola la quota del 75% della piattaforma dominante.
+  2. **Task SPE residui:** assegnare Docker (container terminale + test), pubblicazione della pagina web statica (GitHub Pages) e stesura condivisa di `AI-DECLARATION.md` / `AGENTS.md`.
+  3. **Domanda per i docenti:** chiarire come si calcola la quota del 75% della piattaforma dominante.
 
 ## Sprint Backlog
 

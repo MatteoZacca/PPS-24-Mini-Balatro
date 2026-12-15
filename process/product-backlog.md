@@ -16,7 +16,7 @@ Questo file traccia i requisiti funzionali, non funzionali e di processo del pro
 - **8 Ante (24 Blind)** secondo la curva Balatro (basi 300..50000, moltiplicatori ×1 / ×1,5 / ×2), non 2 Ante fissi.
 - **Nessuna rarità nello Shop:** estrazione uniforme tra i Joker non posseduti e non già presenti nell'altro slot.
 - **Quattro fasi della Run:** `InEncounter`, `InShop`, `Victory`, `GameOver` (nessuna fase separata `CashOut`).
-- **Joker come liste di regole:** 5 effetti concordati (`AddChips`, `AddMult`, `TimesMult`, `CounterAdd`, `AddMultFromCounter`); gestione di `Banner` e `Raised Fist` da finalizzare insieme.
+- **Joker come DSL interno in Scala 3:** liste di regole espresse con un DSL interno in `scoring/` (`Amount` + `Effect`), coprendo tutti e 12 i Joker inclusi `Banner`, `Raised Fist` e `Green Joker`.
 
 ## Definition of Done (DoD) globale
 
