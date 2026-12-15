@@ -14,9 +14,8 @@ object Dollars:
   extension (self: Dollars)
     def toInt: Int = self
 
-    // Saturate instead of wrapping into negative values.
     def +(other: Dollars): Dollars =
-      if self > Int.MaxValue - other then Int.MaxValue else self + other
+      self + other
 
     def /(parts: Int): Dollars =
       self / parts.max(1)

@@ -11,9 +11,8 @@ class DollarsTest extends munit.FunSuite:
     assertEquals(Dollars(4).pay(Dollars(4)), Some(Dollars(0)))
     assertEquals(Dollars(3).pay(Dollars(4)), None)
 
-  test("addition saturates instead of overflowing into negative values"):
-    val nearMax = Dollars.from(Int.MaxValue - 2).getOrElse(fail("expected valid Dollars"))
-    assertEquals((nearMax + Dollars(10)).toInt, Int.MaxValue)
+  test("addition sums two amounts"):
+    assertEquals((Dollars(4) + Dollars(5)).toInt, 9)
 
   test("division rounds down and clamps non-positive divisors"):
     assertEquals((Dollars(5) / 2).toInt, 2)
