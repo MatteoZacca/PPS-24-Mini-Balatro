@@ -1,0 +1,82 @@
+name: Export Backlog Snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprint:
+        description: 'Numero sprint corrente (es. 1) per esportare anche lo Sprint Backlog, oppure vuoto per solo Product Backlog'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Export GitHub Project to Markdown
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_NUM: 1              
+          OWNER: "Eleonora-f" 
+          SPRINT_NUM: ${{ inputs.sprint }}
+        run: |
+          mkdir -p process
+          gh project item-list "$PROJECT_NUM" --owner "$OWNER" --format json --limit 200 > items.json
+
+          ROW_FMT='
+            def sprint_name: if (.sprint | type) == "object" then .sprint.title else (.sprint // "-") end;
+            "| #\(.content.number // "-") | \(.context // "-") | \(.title) | \(.status // "Backlog") | \(sprint_name) | \(.estimate // 0)h | \((.assignees // []) | join(", ")) |"
+          '
+
+          # 1. Esporta sempre il Product Backlog completo
+          {
+            echo "# Product Backlog"
+            echo ""
+            echo "_Snapshot generato automaticamente il $(date +%Y-%m-%d)_"
+            echo ""
+            echo "| Issue | Context | Titolo | Stato | Sprint | Stima | Assegnatario |"
+            echo "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
+            jq -r ".items[] | $ROW_FMT" items.json
+          } > process/product-backlog.md
+
+          # 2. Se hai inserito il numero dello sprint corrente, esporta anche quello Sprint Backlog
+          if [ -n "$SPRINT_NUM" ]; then
+            TARGET="Sprint $SPRINT_NUM"
+            mkdir -p "process/sprint-$SPRINT_NUM"
+            
+            TOTAL_HOURS=$(jq -r --arg t "$TARGET" '
+              def sprint_name: if (.sprint | type) == "object" then .sprint.title else (.sprint // "-") end;
+              [.items[] | select(sprint_name == $t) | (.estimate // 0)] | add // 0
+            ' items.json)
+
+            {
+              echo "# $TARGET — Backlog"
+              echo ""
+              echo "_Snapshot generato il $(date +%Y-%m-%d) — Totale stimato: **${TOTAL_HOURS}h**_"
+              echo ""
+              echo "| Issue | Context | Titolo | Stato | Sprint | Stima | Assegnatario |"
+              echo "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
+              jq -r --arg t "$TARGET" ".items[] | def sprint_name: if (.sprint | type) == \"object\" then .sprint.title else (.sprint // \"-\") end; select(sprint_name == \$t) | $ROW_FMT" items.json
+            } > "process/sprint-$SPRINT_NUM/sprint-backlog.md"
+          fi
+
+          rm items.json
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add process/
+          if ! git diff --staged --quiet; then
+            MSG="docs(process): export product backlog snapshot"
+            if [ -n "${{ inputs.sprint }}" ]; then
+              MSG="docs(process): export backlog snapshot for sprint ${{ inputs.sprint }}"
+            fi
+            git commit -m "$MSG"
+            git push
+          fi
