@@ -11,14 +11,20 @@ mkdir -p dist
 RELEASE_VERSION="$VERSION" sbt jvmApp/assembly
 cp modules/jvm-app/target/scala-*/mini-balatro-"${VERSION}".jar "dist/mini-balatro-${VERSION}.jar"
 
-# 2. Build & zip Scala.js optimized output
+# 2. Build & zip Scala.js optimized output together with web/index.html
 RELEASE_VERSION="$VERSION" sbt jsApp/fullLinkJS
 JS_OPT_DIR=$(find modules/js-app/target -type d -name "mini-balatro-js-opt" | head -n 1)
 if [ -z "$JS_OPT_DIR" ]; then
   echo "Error: Scala.js fullLinkJS output directory not found" >&2
   exit 1
 fi
-(cd "$JS_OPT_DIR" && zip -r "${OLDPWD}/dist/mini-balatro-js-${VERSION}.zip" .)
+JS_STAGE_DIR="dist/js-bundle"
+rm -rf "$JS_STAGE_DIR"
+mkdir -p "$JS_STAGE_DIR"
+cp -R "$JS_OPT_DIR"/. "$JS_STAGE_DIR"/
+cp web/index.html "$JS_STAGE_DIR"/
+(cd "$JS_STAGE_DIR" && zip -r "${OLDPWD}/dist/mini-balatro-js-${VERSION}.zip" .)
+rm -rf "$JS_STAGE_DIR"
 
 # 3. Compile Markdown report chapters to PDF once docs/report/0*.md exists
 if compgen -G "docs/report/0*.md" > /dev/null; then
