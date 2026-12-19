@@ -80,11 +80,17 @@ All commits merged into `develop` and `main` (and all PR titles targeting `devel
 Before opening a Pull Request, run all local checks—these match the mandatory CI gates in `.github/workflows/ci.yml`:
 
 ```bash
+# One-time (or after package-lock.json changes): install jsdom for Scala.js DOM tests
+npm ci
+
 # Attach GPLv3 license headers to new files and auto-format Scala sources and build.sbt
 sbt headerCreate scalafmtAll scalafmtSbt
 
-# Verify formatting, license headers, Scalafix rules, and cross-platform tests (JVM + Scala.js)
-sbt fmtCheck lint test
+# Verify formatting, headers, Scalafix rules, dependency lockfiles, and cross-platform tests
+sbt fmtCheck lint dependencyLockCheck test
+
+# After updating sbt dependencies (including on Renovate PRs): regenerate build.sbt.lock files
+sbt dependencyLockWrite
 
 # Optional: verify JVM coverage and Fat JAR assembly
 sbt coverageJvm
@@ -104,5 +110,5 @@ sbt jvmApp/assembly
 
 Every Pull Request targeting `develop` or `main` must pass:
 
-1. **Automated CI Checks:** `Format and lint`, `Test` across Ubuntu/Windows and JDK 17/21, `Coverage`, and (on `develop`) `Conventional PR title`.
+1. **Automated CI Checks:** `Format and lint` (formatting, GPLv3 license headers, Scalafix rules, and `dependencyLockCheck`), `Test` across Ubuntu/Windows and JDK 17/21 (including `npm ci` for `jsdom` and Fat JAR assembly on JDK 21), `Coverage`, and (on `develop`) `Conventional PR title`.
 2. **Peer Review:** At least 1 approval verifying domain alignment, Scala 3 idiomaticity, architectural boundaries, test coverage, and Scaladoc on public types.
