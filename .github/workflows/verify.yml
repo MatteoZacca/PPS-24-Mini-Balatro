@@ -1,0 +1,65 @@
+# Reusable verification workflow shared by ci.yml (full OS/JDK matrix)
+# and release.yml (fast Ubuntu/JDK 21 pre-release gate) to avoid drift.
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      full-matrix:
+        description: "Run tests across ubuntu/windows x JDK 17/21. When false, runs on ubuntu-latest with JDK 21."
+        required: false
+        default: false
+        type: boolean
+
+# Least-privilege default even when invoked by release.yml (which holds write permissions).
+permissions:
+  contents: read
+
+# Declared locally because caller `env` variables are not propagated into `workflow_call` workflows.
+env:
+  COURSIER_MAX_THROTTLE_WAIT: "30s"
+
+jobs:
+  check:
+    name: Format and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+      - run: sbt fmtCheck lint dependencyLockCheck
+
+  test-quick:
+    name: Test (ubuntu-latest, JDK 21)
+    if: ${{ !inputs.full-matrix }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+        with:
+          with-node: "true"
+      # Skips `jvmApp/assembly` because release.yml builds the Fat JAR via scripts/build-release.sh.
+      - run: sbt test
+
+  test-matrix:
+    name: Test (${{ matrix.os }}, JDK ${{ matrix.java }})
+    if: ${{ inputs.full-matrix }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      # Report failures across all OS/JDK combinations instead of cancelling siblings early.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+        with:
+          java-version: ${{ matrix.java }}
+          with-node: "true"
+      - run: sbt test
+      # Verify Fat JAR packaging once per OS on our target release JDK.
+      - run: sbt jvmApp/assembly
+        if: matrix.java == 21
