@@ -1,0 +1,79 @@
+name: "Bug Report"
+description: "Report a defect in Mini-Balatro (domain logic, JVM app, Scala.js UI, or CI/build)."
+title: "fix(<scope>): <short description>"
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Runtime
+      description: Where did the bug occur?
+      options:
+        - "Core (Shared domain logic)"
+        - "JVM (Fat JAR / CLI)"
+        - "Scala.js (Browser / Laminar)"
+        - "Build / CI Pipeline"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: context
+    attributes:
+      label: Bounded Context / Area
+      options:
+        - scoring
+        - encounter
+        - economy
+        - progression
+        - shared
+        - jvm
+        - js
+        - ci
+        - report
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or Commit Hash
+      description: Release tag (e.g. v1.0.0-beta.2) or output of `git rev-parse --short HEAD`.
+      placeholder: "v1.0.0-beta.2 / develop"
+    validations:
+      required: false
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current Behavior
+      description: Concise description of what actually happens.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen according to the domain rules or specification.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, Stack Trace, or RNG Seed
+      description: Paste any relevant compiler output, test failure, or deterministic seed.
+      render: shell
+    validations:
+      required: false
