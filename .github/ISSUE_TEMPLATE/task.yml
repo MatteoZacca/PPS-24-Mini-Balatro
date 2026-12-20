@@ -1,0 +1,81 @@
+name: "Sprint Task / Feature"
+description: "Track a user story, domain feature, refactoring, test suite, or report chapter task."
+title: "feat(<scope>): <short description>"
+labels: ["task"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Task Type
+      options:
+        - feat
+        - refactor
+        - test
+        - docs
+        - build
+        - ci
+        - chore
+    validations:
+      required: true
+
+  - type: dropdown
+    id: context
+    attributes:
+      label: Bounded Context / Scope
+      options:
+        - scoring
+        - encounter
+        - economy
+        - progression
+        - shared
+        - jvm
+        - js
+        - e2e
+        - ci
+        - report
+        - process
+    validations:
+      required: true
+
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story / Objective
+      description: Describe the goal, user value, or architectural requirement.
+      placeholder: "As a player, I want ... so that ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Concrete, testable conditions that define completion.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Technical Notes & Boundaries
+      description: Relevant modules, Hexagonal ports/adapters, or cross-context constraints.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done (Tracking Checklist)
+      description: Complete before closing the task (leave unchecked when creating the issue).
+      options:
+        - label: Acceptance criteria verified by self-contained local tests (`sbt test`)
+          required: false
+        - label: Formatting, GPLv3 headers, Scalafix, and dependency lockfiles pass (`sbt fmtCheck lint dependencyLockCheck`)
+          required: false
+        - label: Pull Request approved by at least 1 teammate with a Conventional Commit title
+          required: false
+        - label: Documentation / report chapters and GitHub Project board updated
+          required: false

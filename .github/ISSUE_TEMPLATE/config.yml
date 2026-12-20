@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing Guide & Workflow Rules
+    url: https://github.com/MatteoZacca/PPS-24-Mini-Balatro/blob/develop/CONTRIBUTING.md
+    about: Review branching, Conventional Commits, and local sbt quality gates before contributing.
