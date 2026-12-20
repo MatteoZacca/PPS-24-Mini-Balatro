@@ -6,6 +6,9 @@ inputs:
     description: "Temurin JDK version to install"
     required: false
     default: "21"
+  # Note: there is intentionally no separate `run-npm-ci` input because every job
+  # that enables Node.js (Scala.js jsdom tests and semantic-release) also needs `npm ci`.
+  # Split it out only if a future job requires Node.js without installing dependencies.
   with-node:
     description: "Whether to install Node.js and run npm ci (required for Scala.js jsdom tests and semantic-release)."
     required: false
