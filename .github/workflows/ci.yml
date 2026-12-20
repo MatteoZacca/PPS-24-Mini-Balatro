@@ -16,34 +16,11 @@ env:
   COURSIER_MAX_THROTTLE_WAIT: "30s"
 
 jobs:
-  check:
-    name: Format and lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-project
-      - run: sbt fmtCheck lint dependencyLockCheck
-
-  test:
-    name: Test (${{ matrix.os }}, JDK ${{ matrix.java }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        java: [17, 21]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-project
-        with:
-          java-version: ${{ matrix.java }}
-          with-node: "true"
-      # runs the JVM and the Scala.js test suites
-      - run: sbt test
-      - run: sbt jvmApp/assembly
-        if: matrix.java == 21
+  verify:
+    name: Verify
+    uses: ./.github/workflows/verify.yml
+    with:
+      full-matrix: true
 
   coverage:
     name: Coverage
