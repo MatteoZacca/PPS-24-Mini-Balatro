@@ -19,14 +19,7 @@ env:
 jobs:
   verify:
     name: Verify before release
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-project
-        with:
-          with-node: "true"
-      - run: sbt fmtCheck lint dependencyLockCheck test
+    uses: ./.github/workflows/verify.yml
 
   release:
     name: Compute SemVer and publish release
