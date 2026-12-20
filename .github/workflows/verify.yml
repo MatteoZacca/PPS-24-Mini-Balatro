@@ -1,3 +1,5 @@
+# Reusable verification workflow shared by ci.yml (full OS/JDK matrix)
+# and release.yml (fast Ubuntu/JDK 21 pre-release gate) to avoid drift.
 name: Verify
 
 on:
@@ -9,9 +11,11 @@ on:
         default: false
         type: boolean
 
+# Least-privilege default even when invoked by release.yml (which holds write permissions).
 permissions:
   contents: read
 
+# Declared locally because caller `env` variables are not propagated into `workflow_call` workflows.
 env:
   COURSIER_MAX_THROTTLE_WAIT: "30s"
 
@@ -35,6 +39,7 @@ jobs:
       - uses: ./.github/actions/setup-project
         with:
           with-node: "true"
+      # Skips `jvmApp/assembly` because release.yml builds the Fat JAR via scripts/build-release.sh.
       - run: sbt test
 
   test-matrix:
@@ -43,6 +48,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
+      # Report failures across all OS/JDK combinations instead of cancelling siblings early.
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -53,7 +59,7 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           with-node: "true"
-      # runs the JVM and the Scala.js test suites
       - run: sbt test
+      # Verify Fat JAR packaging once per OS on our target release JDK.
       - run: sbt jvmApp/assembly
         if: matrix.java == 21

@@ -1,3 +1,5 @@
+# Continuous Integration pipeline for Pull Requests and branch pushes.
+# Runs full-matrix verification (verify.yml), JVM coverage, and Conventional PR title checks.
 name: CI
 
 on:
@@ -5,9 +7,11 @@ on:
     branches: [main, develop]
   pull_request:
 
+# Least-privilege permissions: safe for untrusted/fork pull requests.
 permissions:
   contents: read
 
+# Cancel superseded runs on the same branch/PR to save runner minutes.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -37,6 +41,7 @@ jobs:
 
   commit-convention:
     name: Conventional PR title
+    # Only enforced on task PRs into `develop`; `develop` -> `main` promotions use merge commits.
     if: github.event_name == 'pull_request' && github.base_ref == 'develop'
     runs-on: ubuntu-latest
     steps:

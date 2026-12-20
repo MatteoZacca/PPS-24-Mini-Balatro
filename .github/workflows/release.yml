@@ -1,5 +1,8 @@
+# Automated Continuous Delivery pipeline using semantic-release.
+# Publishes beta pre-releases on `develop` and stable SemVer releases on `main`.
 name: Release
 
+# Triggered strictly on protected-branch pushes (never `pull_request`) to isolate write tokens.
 on:
   push:
     branches: [main, develop]
@@ -9,6 +12,7 @@ permissions:
   issues: write
   pull-requests: write
 
+# Never cancel an in-flight release to avoid half-published tags or artifacts (no-retract policy).
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -27,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Full history is required by semantic-release to traverse tags and Conventional Commits;
+      # persist-credentials: false ensures git push authenticates strictly via GITHUB_TOKEN below.
       - name: Checkout full Git history
         uses: actions/checkout@v7
         with:
@@ -35,6 +41,7 @@ jobs:
       - uses: ./.github/actions/setup-project
         with:
           with-node: "true"
+      # System packages needed by scripts/build-release.sh (Scala.js ZIP + Pandoc/LaTeX PDF report).
       - name: Install release build dependencies
         run: sudo apt-get update && sudo apt-get install -y zip pandoc texlive-latex-recommended
       - name: Run semantic-release
