@@ -29,30 +29,17 @@ jobs:
       - uses: ./.github/actions/setup-project
       - run: sbt fmtCheck lint dependencyLockCheck
 
-  test-quick:
-    name: Test (ubuntu-latest, JDK 21)
-    if: ${{ !inputs.full-matrix }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-project
-        with:
-          with-node: "true"
-      # Skips `jvmApp/assembly` because release.yml builds the Fat JAR via scripts/build-release.sh.
-      - run: sbt test
-
-  test-matrix:
+  test:
     name: Test (${{ matrix.os }}, JDK ${{ matrix.java }})
-    if: ${{ inputs.full-matrix }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       # Report failures across all OS/JDK combinations instead of cancelling siblings early.
       fail-fast: false
+      # Dynamic matrix avoids duplicate check names and skipped jobs between CI and Release runs.
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        java: [17, 21]
+        os: ${{ fromJson(inputs.full-matrix && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
+        java: ${{ fromJson(inputs.full-matrix && '[17, 21]' || '[21]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
@@ -60,6 +47,7 @@ jobs:
           java-version: ${{ matrix.java }}
           with-node: "true"
       - run: sbt test
-      # Verify Fat JAR packaging once per OS on our target release JDK.
+      # Verify Fat JAR packaging once per OS on JDK 21 during CI; skipped on release.yml
+      # because scripts/build-release.sh builds the versioned Fat JAR right afterward.
       - run: sbt jvmApp/assembly
-        if: matrix.java == 21
+        if: inputs.full-matrix && matrix.java == 21
