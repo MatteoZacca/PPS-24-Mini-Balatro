@@ -49,7 +49,16 @@ final case class Encounter(
       picks: List[Int],
       jokers: Vector[Joker]
   ): Either[EncounterError, (Encounter, Vector[Joker])] = ???
-  def isValid: Boolean                                  = ???
+
+  def isValid: Boolean =
+    val allCards = drawPile ++ heldHand ++ discardPile
+    targetChips > 0L &&
+    roundScore >= 0L &&
+    handsRemaining >= 0 && handsRemaining <= Encounter.hands &&
+    discardsRemaining >= 0 && discardsRemaining <= Encounter.discards &&
+    heldHand.size <= Encounter.handSize &&
+    allCards.size == Encounter.standardDeck.size &&
+    allCards.toSet == Encounter.standardDeckSet
 
 object Encounter:
   val handSize: Int = 8
@@ -57,4 +66,27 @@ object Encounter:
   val hands: Int    = 4
   val discards: Int = 3
 
-  def start(targetChips: Long, rng: RngState): (Encounter, RngState) = ???
+  /** Immutable 52-card standard deck (4 suits × 13 ranks). */
+  val standardDeck: Vector[Card] =
+    for
+      suit <- Suit.values.toVector
+      rank <- Rank.values
+    yield Card(rank, suit)
+
+  private val standardDeckSet: Set[Card] = standardDeck.toSet
+
+  /** Creates a fresh Blind by shuffling the 52-card deck with `rng` and dealing 8 cards. */
+  def start(targetChips: Long, rng: RngState): (Encounter, RngState) =
+    require(targetChips > 0L, s"targetChips must be positive, got $targetChips")
+    val (shuffled, nextRng)  = rng.shuffle(standardDeck)
+    val (heldHand, drawPile) = shuffled.splitAt(handSize)
+    val encounter            = Encounter(
+      targetChips = targetChips,
+      roundScore = 0L,
+      handsRemaining = hands,
+      discardsRemaining = discards,
+      drawPile = drawPile,
+      heldHand = heldHand,
+      discardPile = Vector.empty
+    )
+    (encounter, nextRng)
