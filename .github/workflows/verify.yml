@@ -1,0 +1,53 @@
+# Reusable verification workflow shared by ci.yml (full OS/JDK matrix)
+# and release.yml (fast Ubuntu/JDK 21 pre-release gate) to avoid drift.
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      full-matrix:
+        description: "Run tests across ubuntu/windows x JDK 17/21. When false, runs on ubuntu-latest with JDK 21."
+        required: false
+        default: false
+        type: boolean
+
+# Least-privilege default even when invoked by release.yml (which holds write permissions).
+permissions:
+  contents: read
+
+# Declared locally because caller `env` variables are not propagated into `workflow_call` workflows.
+env:
+  COURSIER_MAX_THROTTLE_WAIT: "30s"
+
+jobs:
+  check:
+    name: Format and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+      - run: sbt fmtCheck lint dependencyLockCheck
+
+  test:
+    name: Test (${{ matrix.os }}, JDK ${{ matrix.java }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      # Report failures across all OS/JDK combinations instead of cancelling siblings early.
+      fail-fast: false
+      # Dynamic matrix avoids duplicate check names and skipped jobs between CI and Release runs.
+      matrix:
+        os: ${{ fromJson(inputs.full-matrix && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
+        java: ${{ fromJson(inputs.full-matrix && '[17, 21]' || '[21]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-project
+        with:
+          java-version: ${{ matrix.java }}
+          with-node: "true"
+      - run: sbt test
+      # Verify Fat JAR packaging once per OS on JDK 21 during CI; skipped on release.yml
+      # because scripts/build-release.sh builds the versioned Fat JAR right afterward.
+      - run: sbt jvmApp/assembly
+        if: inputs.full-matrix && matrix.java == 21
