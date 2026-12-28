@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds versioned release artifacts into ./dist for semantic-release.
 # Usage: ./scripts/build-release.sh <semver-version>
-# Requires: sbt, zip, and (once docs/report/0*.md exists) pandoc + texlive-latex-recommended.
+# Requires: sbt, zip, and (once docs/report/{pps, spe}/0*.md exists) pandoc + texlive-latex-recommended.
 set -euo pipefail
 
 VERSION="$1"
@@ -26,9 +26,18 @@ cp web/index.html "$JS_STAGE_DIR"/
 (cd "$JS_STAGE_DIR" && zip -r "${OLDPWD}/dist/mini-balatro-js-${VERSION}.zip" .)
 rm -rf "$JS_STAGE_DIR"
 
-# 3. Compile Markdown report chapters to PDF once docs/report/0*.md exists
-if compgen -G "docs/report/0*.md" > /dev/null; then
-  pandoc docs/report/0*.md \
-    --metadata title="Mini-Balatro Report (v${VERSION})" \
-    -o "dist/mini-balatro-report-${VERSION}.pdf"
-fi
+# 3. Compile PPS and SPE Markdown report chapters to PDF once docs/report/{pps, spe}/0*.md exists
+build_report() {
+  local course="$1"
+  local title="$2"
+  local dir="docs/report/${course}"
+  if compgen -G "${dir}/0*.md" > /dev/null; then
+    pandoc "${dir}"/0*.md \
+      --resource-path="${dir}" \
+      --metadata title="${title} (v${VERSION})" \
+      -o "dist/mini-balatro-report-${course}-${VERSION}.pdf"
+  fi
+}
+
+build_report "pps" "Mini-Balatro — PPS Report"
+build_report "spe" "Mini-Balatro — SPE Report"
