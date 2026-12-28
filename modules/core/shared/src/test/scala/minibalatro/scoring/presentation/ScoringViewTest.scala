@@ -22,11 +22,15 @@ import minibalatro.scoring.domain.*
 import minibalatro.shared.*
 
 class ScoringViewTest extends munit.FunSuite, CardSyntax:
+  import Amount.*, Condition.*, Effect.*, Trigger.*
+
+  private def card(spec: String): Card = cards(spec).head
+
   test("card formats index, rank, suit and base chips"):
-    assertEquals(ScoringView.card(Card(Rank.Seven, Suit.Diamonds), 0), "[0] 7D (+7)")
-    assertEquals(ScoringView.card(Card(Rank.Ten, Suit.Clubs), 3), "[3] 10C (+10)")
-    assertEquals(ScoringView.card(Card(Rank.King, Suit.Hearts), 5), "[5] KH (+10)")
-    assertEquals(ScoringView.card(Card(Rank.Ace, Suit.Spades), 7), "[7] AS (+11)")
+    assertEquals(ScoringView.card(card("7D"), 0), "[0] 7D (+7)")
+    assertEquals(ScoringView.card(card("10C"), 3), "[3] 10C (+10)")
+    assertEquals(ScoringView.card(card("KH"), 5), "[5] KH (+10)")
+    assertEquals(ScoringView.card(card("AS"), 7), "[7] AS (+11)")
 
   test("trace returns Nil when empty"):
     assertEquals(ScoringView.trace(Vector.empty), Nil)
@@ -34,10 +38,10 @@ class ScoringViewTest extends munit.FunSuite, CardSyntax:
   test("trace formats exact multipliers without contradicting Total on JVM and JS"):
     val steps = Vector(
       Step(Source.Base(PokerHand.HighCard), 5, 1.0),
-      Step(Source.Scored(Card(Rank.Ten, Suit.Spades)), 15, 1.0),
-      Step(Source.Fired(JokerId("j_unknown_card"), Some(Card(Rank.King, Suit.Spades))), 15, 1.5),
-      Step(Source.Fired(JokerId("j_unknown_card"), Some(Card(Rank.King, Suit.Clubs))), 15, 2.25),
-      Step(Source.Fired(JokerId("j_unknown_card"), Some(Card(Rank.King, Suit.Hearts))), 15, 3.375),
+      Step(Source.Scored(card("10S")), 15, 1.0),
+      Step(Source.Fired(JokerId("j_unknown_card"), Some(card("KS"))), 15, 1.5),
+      Step(Source.Fired(JokerId("j_unknown_card"), Some(card("KC"))), 15, 2.25),
+      Step(Source.Fired(JokerId("j_unknown_card"), Some(card("KH"))), 15, 3.375),
       Step(Source.Fired(JokerId("j_unknown_banner"), None), 45, 3.375)
     )
     assertEquals(
@@ -54,44 +58,26 @@ class ScoringViewTest extends munit.FunSuite, CardSyntax:
     )
 
   test("trace formats 4-King Baron (5.0625) and zero Mult consistently"):
-    val fourKings = Vector(
-      Step(Source.Base(PokerHand.HighCard), 16, 5.0625)
-    )
     assertEquals(
-      ScoringView.trace(fourKings),
+      ScoringView.trace(Vector(Step(Source.Base(PokerHand.HighCard), 16, 5.0625))),
       List("High Card: 16 x 5.0625", "Total: 81")
     )
-    val zeroMult = Vector(
-      Step(Source.Base(PokerHand.HighCard), 10, 0.0)
-    )
     assertEquals(
-      ScoringView.trace(zeroMult),
+      ScoringView.trace(Vector(Step(Source.Base(PokerHand.HighCard), 10, 0.0))),
       List("High Card: 10 x 0", "Total: 0")
     )
 
   test("trace formats real Scoring.play output for Move 3 (8 steps + Total: 420)"):
-    // Step conserva solo JokerId: ScoringView risolve il nome tramite Jokers.name(id),
-    // ripiegando su id.value per Joker fuori dal catalogo Jokers.all.
-    val plusFour = Joker(
-      JokerId("j_unknown_plus4"),
-      "Ignored label outside catalog",
-      List(Rule(Trigger.EndOfHand, Condition.Always, Effect.AddMult(Amount.Fixed(4))))
-    )
+    // Step conserva solo JokerId: ScoringView usa Jokers.name(id), ripiegando su id.value.
+    val plusFour =
+      Joker(JokerId("j_unknown_plus4"), "Ignored", List(Rule(EndOfHand, Always, AddMult(Fixed(4)))))
     val green = Joker(
       JokerId("j_unknown_green"),
-      "Ignored label outside catalog",
-      List(
-        Rule(Trigger.HandPlayed, Condition.Always, Effect.CounterAdd(1)),
-        Rule(Trigger.EndOfHand, Condition.Always, Effect.AddMult(Amount.Counter))
-      )
+      "Ignored",
+      List(Rule(HandPlayed, Always, CounterAdd(1)), Rule(EndOfHand, Always, AddMult(Counter)))
     )
     val result = Scoring.play(
-      ScoringInput(
-        cards("KC KS QS 6C QC"),
-        cards("6D 4S 9H"),
-        handsRemaining = 3,
-        discardsRemaining = 2
-      ),
+      ScoringInput(cards("KC KS QS 6C QC"), cards("6D 4S 9H"), 3, 2),
       Vector(plusFour, green)
     )
     assertEquals(

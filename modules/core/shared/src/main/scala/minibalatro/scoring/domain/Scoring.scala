@@ -20,9 +20,7 @@ package minibalatro.scoring.domain
 import minibalatro.shared.*
 
 extension (rank: Rank)
-  /** Chips base di ogni rango (FR-S02): `2..10` valgono il numero, `J`/`Q`/`K` valgono `10`, `A`
-    * vale `11`.
-    */
+  /** Chips base del rango (FR-S02): `2..10` = valore, `J`/`Q`/`K` = `10`, `A` = `11`. */
   def chips: Int = rank match
     case Rank.Ace                           => 11
     case Rank.King | Rank.Queen | Rank.Jack => 10
@@ -41,17 +39,8 @@ enum PokerHand(val baseChips: Int, val baseMult: Int):
   case StraightFlush extends PokerHand(100, 8)
   case RoyalFlush    extends PokerHand(100, 8)
 
-/** Dati di una mossa passati da `Encounter` a [[Scoring.play]] o [[Scoring.discard]].
-  *
-  * @param playedCards
-  *   da 1 a 5 carte distinte giocate (in `play`) o scartate (in `discard`), nell'ordine del
-  *   giocatore.
-  * @param heldCards
-  *   carte rimaste in mano dopo la scelta, da sinistra a destra.
-  * @param handsRemaining
-  *   giocate rimaste prima della mossa (`1` indica l'ultima giocata del Blind).
-  * @param discardsRemaining
-  *   scarti rimasti prima della mossa.
+/** Input di una mossa per [[Scoring.play]] e [[Scoring.discard]]: 1..5 carte distinte, carte in
+  * mano e budget prima della mossa (`handsRemaining == 1` indica l'ultima giocata del Blind).
   */
 final case class ScoringInput(
     playedCards: Vector[Card],
@@ -60,38 +49,24 @@ final case class ScoringInput(
     discardsRemaining: Int
 )
 
-/** Tag di tipo che rappresenta la fase di una regola, per vietare combinazioni illegali a
-  * compile-time.
-  */
+/** Tag di fase usato a compile-time per vietare combinazioni illegali nelle [[Rule]]. */
 sealed trait RulePhase
 
 /** Gerarchia delle fasi usata da [[Trigger]], [[Condition]], [[Amount]] ed [[Effect]]. */
 object RulePhase:
-  /** Fasi di una giocata (`play`), in cui esistono una mano classificata e uno score corrente. */
+  /** Fasi di una giocata (`play`) con mano classificata e score corrente. */
   sealed trait Scoring extends RulePhase
 
-  /** Fasi legate a una singola carta attiva (`CardScored` o `CardHeld`). */
+  /** Fasi con una carta attiva (`CardScored` o `CardHeld`). */
   sealed trait HasCard extends Scoring
 
-  /** Subito dopo la classificazione della mano, prima dello scoring delle carte. */
   final class HandPlayed private () extends Scoring
-
-  /** Su ciascuna carta che fa punti, subito dopo l'aggiunta dei suoi Chips. */
   final class CardScored private () extends HasCard
+  final class CardHeld private ()   extends HasCard
+  final class EndOfHand private ()  extends Scoring
+  final class Discarded private ()  extends RulePhase
 
-  /** Su ciascuna carta rimasta in mano durante la giocata. */
-  final class CardHeld private () extends HasCard
-
-  /** A fine mano, sui Joker indipendenti da sinistra a destra. */
-  final class EndOfHand private () extends Scoring
-
-  /** Su uno scarto (`discard`): non esiste una mano né uno score, solo aggiornamenti di contatore.
-    */
-  final class Discarded private () extends RulePhase
-
-/** Momento in cui una regola di un [[Joker]] può scattare (FR-S04), indicizzato dalla sua
-  * [[RulePhase]].
-  */
+/** Momento in cui una regola di un [[Joker]] può scattare (FR-S04), tipato per [[RulePhase]]. */
 enum Trigger[P <: RulePhase]:
   case HandPlayed     extends Trigger[RulePhase.HandPlayed]
   case CardScored     extends Trigger[RulePhase.CardScored]
@@ -99,11 +74,8 @@ enum Trigger[P <: RulePhase]:
   case EndOfHand      extends Trigger[RulePhase.EndOfHand]
   case CardsDiscarded extends Trigger[RulePhase.Discarded]
 
-/** Condizione tipata su una regola (copre tutti i 12 Joker di FR-S05).
-  *
-  * Controvariante in `P`: una condizione definita su una fase generale (es. [[RulePhase.HasCard]])
-  * si applica alle sue sotto-fasi (`CardScored`, `CardHeld`) ed è rifiutata dal compilatore
-  * altrove.
+/** Condizione di una regola (FR-S05), controvariante in `P` così una condizione su una fase
+  * generale vale nelle sue sotto-fasi ed è rifiutata altrove.
   */
 enum Condition[-P <: RulePhase]:
   case Always                        extends Condition[RulePhase]
@@ -114,9 +86,7 @@ enum Condition[-P <: RulePhase]:
   case CardRankIn(ranks: Set[Rank])  extends Condition[RulePhase.HasCard]
   case LowestHeldCard                extends Condition[RulePhase.CardHeld]
 
-/** Quantità intera usata da [[Effect.AddChips]] e [[Effect.AddMult]].
-  *
-  * `CardChipsTimes` compila solo su [[RulePhase.HasCard]] (`CardScored` o `CardHeld`).
+/** Quantità intera per `+Chips` e `+Mult` (`CardChipsTimes` compila solo su [[RulePhase.HasCard]]).
   */
 enum Amount[-P <: RulePhase.Scoring]:
   case Fixed(value: Int)           extends Amount[RulePhase.Scoring]
@@ -124,8 +94,8 @@ enum Amount[-P <: RulePhase.Scoring]:
   case CardChipsTimes(factor: Int) extends Amount[RulePhase.HasCard]
   case Counter                     extends Amount[RulePhase.Scoring]
 
-/** Effetto di una regola: modifiche a Chips/Mult compilano solo su [[RulePhase.Scoring]], mentre
-  * `CounterAdd` compila sia in giocata sia in scarto ([[RulePhase.Discarded]]).
+/** Effetto di una regola: Chips/Mult compilano solo su [[RulePhase.Scoring]], `CounterAdd` anche su
+  * [[RulePhase.Discarded]].
   */
 enum Effect[-P <: RulePhase]:
   case AddChips[Q <: RulePhase.Scoring](amount: Amount[Q]) extends Effect[Q]
@@ -134,25 +104,19 @@ enum Effect[-P <: RulePhase]:
   case CounterAdd(delta: Int)                              extends Effect[RulePhase]
 
 /** Regola di un [[Joker]] che lega [[Trigger]], [[Condition]] ed [[Effect]] alla stessa
-  * [[RulePhase]] a compile-time.
+  * [[RulePhase]].
   */
 enum Rule:
-  /** Effetto associato alla regola, indipendentemente dalla fase. */
   def effect: Effect[?]
   case ForPhase[P <: RulePhase](on: Trigger[P], when: Condition[P], effect: Effect[P])
 
-/** Costruttore principale di [[Rule]]. */
 object Rule:
-  /** Costruisce una regola garantendo a compile-time che trigger, condizione ed effetto
-    * appartengano a fasi compatibili.
-    */
+  /** Costruisce una [[Rule]] verificando a compile-time la compatibilità di fase. */
   def apply[P <: RulePhase](on: Trigger[P], when: Condition[P], effect: Effect[P]): Rule =
     ForPhase(on, when, effect)
 
-/** Joker posseduto dal giocatore, con elenco ordinato di regole e contatore interno `>= 0`.
-  *
-  * @throws IllegalArgumentException
-  *   se `counter < 0`.
+/** Joker con elenco ordinato di regole e contatore interno `>= 0` (altrimenti
+  * `IllegalArgumentException`).
   */
 final case class Joker(id: JokerId, name: String, rules: List[Rule], counter: Int = 0):
   require(counter >= 0, s"expected non-negative counter, got $counter")
@@ -171,15 +135,12 @@ enum Source:
   case Scored(card: Card)
   case Fired(joker: JokerId, card: Option[Card])
 
-/** Singolo passo della traccia di calcolo, con i valori di `chips` e `mult` subito dopo l'evento.
-  */
+/** Singolo passo della traccia di calcolo con `chips` e `mult` subito dopo l'evento. */
 final case class Step(source: Source, chips: Int, mult: Double):
   /** Prodotto `floor(chips * mult)` arrotondato per difetto, mai negativo (FR-S04). */
   def total: Long = math.max(0L, math.floor(chips.toDouble * mult).toLong)
 
-/** Risultato completo di [[Scoring.play]]: punti assegnati, traccia non vuota e Joker con contatori
-  * aggiornati.
-  */
+/** Risultato di [[Scoring.play]]: punti finali, traccia non vuota e Joker aggiornati. */
 final case class ScoringResult(points: Long, trace: Vector[Step], jokers: Vector[Joker])
 
 /** Motore di classificazione e calcolo punteggio (FR-S03, FR-S04). */
@@ -199,21 +160,12 @@ object Scoring:
       (distinctSortedRanks.last.ordinal - distinctSortedRanks.head.ordinal == 4 ||
         distinctSortedRanks == WheelRanks)
 
-  /** Classifica la mano migliore e isola le sole carte che fanno punti, mantenendo l'ordine
-    * giocato.
-    *
-    * @param cards
-    *   da 1 a 5 carte distinte, nell'ordine selezionato dal giocatore (garantito da `Encounter`).
-    * @return
-    *   la [[PokerHand]] migliore (FR-S03) e il sottoinsieme di carte che contribuiscono allo
-    *   scoring, senza kicker.
-    * @throws IllegalArgumentException
-    *   se `cards` è vuoto, contiene più di 5 carte o contiene duplicati.
+  /** Classifica la [[PokerHand]] migliore e isola le sole carte che fanno punti nell'ordine giocato
+    * (1..5 carte distinte, altrimenti `IllegalArgumentException`).
     */
   def classify(cards: Vector[Card]): (PokerHand, Vector[Card]) =
     requireValidCards(cards)
     // Traccia dati: QH 2C QS QD QC -> counts = Map(Q -> 4, 2 -> 1) -> pattern = List(4, 1)
-    // 4 :: _ = un rango ripetuto 4 volte, 3 :: 2 :: Nil = Full House.
     val counts        = cards.groupMapReduce(_.rank)(_ => 1)(_ + _)
     val pattern       = counts.values.toList.sorted(using Ordering[Int].reverse)
     val distinctRanks = counts.keys.toVector.sorted
@@ -241,7 +193,7 @@ object Scoring:
         cards
     (hand, scoringCards)
 
-  // Evento tipato corrente: ogni caso porta solo i dati validi per la propria RulePhase.
+  // Evento tipato corrente: invariante in P così il match fissa la fase esatta senza cast.
   private enum Event[P <: RulePhase]:
     case HandPlayed(hand: PokerHand)             extends Event[RulePhase.HandPlayed]
     case CardScored(hand: PokerHand, card: Card) extends Event[RulePhase.CardScored]
@@ -299,12 +251,17 @@ object Scoring:
       event: Event[P]
   ): Option[(Condition[P], Effect[P])] =
     (rule, event) match
-      case (Rule.ForPhase(Trigger.HandPlayed, w, e), _: Event.HandPlayed)      => Some((w, e))
-      case (Rule.ForPhase(Trigger.CardScored, w, e), _: Event.CardScored)      => Some((w, e))
-      case (Rule.ForPhase(Trigger.CardHeld, w, e), _: Event.CardHeld)          => Some((w, e))
-      case (Rule.ForPhase(Trigger.EndOfHand, w, e), _: Event.EndOfHand)        => Some((w, e))
-      case (Rule.ForPhase(Trigger.CardsDiscarded, w, e), Event.CardsDiscarded) => Some((w, e))
-      case _                                                                   => None
+      case (Rule.ForPhase(Trigger.HandPlayed, when, effect), _: Event.HandPlayed) =>
+        Some((when, effect))
+      case (Rule.ForPhase(Trigger.CardScored, when, effect), _: Event.CardScored) =>
+        Some((when, effect))
+      case (Rule.ForPhase(Trigger.CardHeld, when, effect), _: Event.CardHeld) =>
+        Some((when, effect))
+      case (Rule.ForPhase(Trigger.EndOfHand, when, effect), _: Event.EndOfHand) =>
+        Some((when, effect))
+      case (Rule.ForPhase(Trigger.CardsDiscarded, when, effect), Event.CardsDiscarded) =>
+        Some((when, effect))
+      case _ => None
 
   private def matches[P <: RulePhase](
       cond: Condition[P],
@@ -394,23 +351,9 @@ object Scoring:
   private def rightmostLowestHeldIndex(heldCards: Vector[Card]): Option[Int] =
     heldCards.indices.minByOption(i => (heldCards(i).rank.ordinal, -i))
 
-  /** Valuta una giocata attraverso le 4 fasi ordinate (FR-S04): base della mano e `HandPlayed`,
-    * carte che fanno punti (`Scored` + `CardScored`), carte rimaste in mano (`CardHeld`) e Joker
-    * indipendenti (`EndOfHand`).
-    *
-    * I Joker sono valutati da sinistra a destra e le loro regole nell'ordine dichiarato. Chips e
-    * Mult sono limitati a `>= 0` dopo ogni regola. Ogni regola produce uno [[Step]] nella traccia
-    * solo se modifica almeno uno tra Chips, Mult o contatore del Joker.
-    *
-    * @param input
-    *   carte giocate (1..5 distinte), carte in mano e budget prima della giocata (`handsRemaining
-    *   >= 1`, `discardsRemaining >= 0`).
-    * @param jokers
-    *   Joker posseduti nel loro ordine posizionale.
-    * @return
-    *   punti finali (`trace.last.total`), traccia passo-passo e Joker con contatori aggiornati.
-    * @throws IllegalArgumentException
-    *   se le carte giocate o i budget violano le precondizioni.
+  /** Valuta una giocata nelle 4 fasi (FR-S04) con Joker da sinistra a destra e clamp `>= 0` dopo
+    * ogni regola. Emette uno [[Step]] solo se cambia Chips, Mult o contatore. Richiede 1..5 carte
+    * distinte, `handsRemaining >= 1` e `discardsRemaining >= 0`.
     */
   def play(input: ScoringInput, jokers: Vector[Joker]): ScoringResult =
     require(input.handsRemaining >= 1 && input.discardsRemaining >= 0, "invalid budgets")
@@ -428,17 +371,8 @@ object Scoring:
     val (finalState, _) = pipeline.run(EvalState(Vector.empty, base, jokers))
     ScoringResult(finalState.current.total, finalState.trace, finalState.jokers)
 
-  /** Applica gli effetti di uno scarto ai contatori dei Joker posseduti (nessun punto né traccia).
-    *
-    * @param input
-    *   carte scartate (1..5 distinte), carte rimaste in mano e budget prima dello scarto
-    *   (`handsRemaining >= 1`, `discardsRemaining >= 1`).
-    * @param jokers
-    *   Joker posseduti nel loro ordine posizionale.
-    * @return
-    *   i Joker aggiornati con i contatori mai negativi (`>= 0`).
-    * @throws IllegalArgumentException
-    *   se le carte scartate o i budget violano le precondizioni.
+  /** Aggiorna i contatori dei Joker (`>= 0`) su uno scarto, senza punti né traccia. Richiede 1..5
+    * carte distinte, `handsRemaining >= 1` e `discardsRemaining >= 1`.
     */
   def discard(input: ScoringInput, jokers: Vector[Joker]): Vector[Joker] =
     requireValidCards(input.playedCards)
@@ -451,12 +385,10 @@ object Scoring:
               case Effect.CounterAdd(delta) => updateCounter(joker, delta)
           case _ => joker
 
-/** Catalogo dei Joker e risoluzione dei nomi leggibili per la presentazione. */
+/** Catalogo dei Joker e risoluzione dei nomi leggibili. */
 object Jokers:
   /** Catalogo completo dei 12 Joker (popolato nella prossima PR insieme al DSL, FR-S05). */
   def all: Vector[Joker] = Vector.empty
 
-  /** Nome leggibile di un Joker dato il suo [[minibalatro.shared.JokerId]], oppure `id.value` se
-    * non presente in [[all]].
-    */
+  /** Nome leggibile per [[minibalatro.shared.JokerId]], oppure `id.value` se assente in [[all]]. */
   def name(id: JokerId): String = all.find(_.id == id).map(_.name).getOrElse(id.value)
