@@ -61,5 +61,31 @@ object Run:
   val antes: Int          = 8
   val startMoney: Dollars = Dollars(4)
 
-  def start(seed: Long): Run                         = ???
-  def targetChips(ante: Int, blind: BlindType): Long = ???
+  private val anteBases: Vector[Long] =
+    Vector(
+      300L, 800L, 2000L, 5000L, 11000L, 20000L, 35000L, 50000L
+    )
+
+  def start(seed: Long): Run = ???
+
+  /** Computes the target score for the given Ante and Blind.
+    *
+    * @param ante
+    *   the current Ante, between 1 and 8
+    * @param blind
+    *   the type of Blind
+    * @return
+    *   the score required to clear the Blind
+    * @throws IllegalArgumentException
+    *   if the Ante is outside the supported range
+    */
+  def targetChips(ante: Int, blind: BlindType): Long = {
+    require(ante >= 1 && ante <= antes, s"Ante must be between 1 and $antes")
+
+    val base = anteBases(ante - 1)
+
+    blind match
+      case BlindType.Small => base
+      case BlindType.Big   => base * 3L / 2L
+      case BlindType.Boss  => base * 2L
+  }
