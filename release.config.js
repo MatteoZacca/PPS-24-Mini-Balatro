@@ -36,7 +36,8 @@ module.exports = {
                 assets: [
                     { path: "dist/mini-balatro-*.jar", label: "Mini-Balatro Executable Fat JAR (JVM)" },
                     { path: "dist/mini-balatro-js-*.zip", label: "Mini-Balatro JS Bundle (Scala.js)" },
-                    { path: "dist/mini-balatro-report-*.pdf", label: "Project Report (PDF)" }
+                    { path: "dist/mini-balatro-report-pps-*.pdf", label: "PPS Project Report (PDF)" },
+                    { path: "dist/mini-balatro-report-spe-*.pdf", label: "SPE Project Report (PDF)" }
                 ]
             }
         ]
