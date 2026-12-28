@@ -18,7 +18,9 @@ A cross-platform Scala 3 roguelike poker deckbuilder inspired by *Balatro*.
 │   ├── core/          # Cross-compiled (JVM + JS) domain & application layers
 │   ├── jvm-app/       # JVM adapter and executable Fat JAR entry point
 │   └── js-app/        # Scala.js browser adapter entry point
-├── docs/report/       # Markdown project report compiled to PDF in CI
+├── docs/report/       # Markdown project reports compiled to PDF in CI
+│   ├── pps/           # PPS 7-chapter report (Italian)
+│   └── spe/           # SPE report
 ├── scripts/           # Automated release artifact build script
 ├── build.sbt          # Multi-platform sbt build with dynamic SemVer
 └── release.config.js  # semantic-release configuration
@@ -55,7 +57,7 @@ sbt jsApp/fullLinkJS
 
 This project follows **Semantic Versioning 2.0.0** (`X.Y.Z[-P][+B]`) with a strict **no-retract** policy and automated versioning powered by `semantic-release` and **Conventional Commits**:
 
-* **Pre-releases (`develop`):** Active sprint integrations publish automated beta pre-releases (`1.0.0-beta.N`) attaching the versioned JVM Fat JAR, Scala.js bundle, and PDF report.
+* **Pre-releases (`develop`):** Active sprint integrations publish automated beta pre-releases (`1.0.0-beta.N`) attaching the versioned JVM Fat JAR, Scala.js bundle, and PPS/SPE PDF reports.
 * **Stable releases (`main`):** Promoted once the declared Public API stabilizes (`1.0.0` onward).
 * **Local / PR builds:** `build.sbt` derives a SemVer-compatible version automatically from Git history (`git describe`), or accepts an explicit `RELEASE_VERSION` override during official releases.
 

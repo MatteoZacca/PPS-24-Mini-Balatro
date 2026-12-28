@@ -70,7 +70,7 @@ All commits merged into `develop` and `main` (and all PR titles targeting `devel
 ## 3. Automated Versioning & Release Policy
 
 * **Never hardcode version numbers** in `build.sbt` or manually create GitHub Releases.
-* `semantic-release` automatically computes versions from Conventional Commits, creates Git tags, writes release notes, runs `scripts/build-release.sh`, and uploads the versioned Fat JAR, Scala.js ZIP, and PDF report to GitHub Releases.
+* `semantic-release` automatically computes versions from Conventional Commits, creates Git tags, writes release notes, runs `scripts/build-release.sh`, and uploads the versioned Fat JAR, Scala.js ZIP, and PPS/SPE PDF reports to GitHub Releases.
 * **No-Retract Policy:** Never edit, overwrite, or delete a published release or tag. If a defect or typo is found in a published release, merge a `fix:` or `docs:` commit to publish the next patch version.
 
 ---

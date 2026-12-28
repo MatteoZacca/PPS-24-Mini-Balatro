@@ -6,7 +6,7 @@ This repository is a university project (**Mini-Balatro**) designed to satisfy t
 
 ## Source of Truth
 - **Mandatory course requirements:** Located in `requirements/` as `.md` files. Before proposing architectures, writing code, or refactoring, consult the relevant `.md` files here. Never propose shortcuts that violate a course requirement; if requirements conflict or create a trade-off, surface it explicitly with alternatives.
-- **Documentation & project context:** Located in `report/` (and/or `docs/report/`) as `.md` files. Read these for domain details, the Ubiquitous Language Glossary, architectural decisions already made, and scope boundaries before editing code.
+- **Documentation & project context:** Located in `docs/report/pps/` and `docs/report/spe/` as `.md` files. Read these for domain details, the Ubiquitous Language Glossary, architectural decisions already made, and scope boundaries before editing code.
 - **Process history:** Located in `process/` (product backlog, sprint backlogs, sprint kickoff/review notes).
 
 ## Architecture & Tech Stack (Current Decision)
