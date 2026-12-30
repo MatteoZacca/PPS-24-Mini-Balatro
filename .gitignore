@@ -1,12 +1,12 @@
 # sbt
-target/
-project/target/
-project/project/
 .bsp/
+project/project/
+project/target/
+target/
 
 # Scala tooling
-.metals/
 .bloop/
+.metals/
 .scala-build/
 metals.sbt
 
@@ -15,9 +15,12 @@ metals.sbt
 .vscode/
 
 # Scala.js / Node
-node_modules/
 dist/
+node_modules/
 
 # OS
 .DS_Store
 
+# Agents
+GEMINI.md
+.agents/
