@@ -66,7 +66,48 @@ object Run:
       300L, 800L, 2000L, 5000L, 11000L, 20000L, 35000L, 50000L
     )
 
-  def start(seed: Long): Run = ???
+  /** Starts a new run using the provided seed.
+    *
+    * @param seed
+    *   the seed used to initialize the random number generator
+    * @return
+    *   a newly initialized run
+    */
+  def start(seed: Long): Run =
+    startWith(seed)(Encounter.start)
+
+  /** Initializes a run using the supplied encounter factory.
+    *
+    * @param seed
+    *   the initial run seed
+    * @param createEncounter
+    *   the function responsible for creating the initial encounter
+    * @return
+    *   a newly initialized run
+    */
+  private[domain] def startWith(seed: Long)(
+      createEncounter: (Long, RngState) => (Encounter, RngState)
+  ): Run =
+    val initialAnte  = 1
+    val initialBlind = BlindType.Small
+    val initialRng   = RngState(seed)
+
+    val (encounter, nextRng) =
+      createEncounter(
+        targetChips(initialAnte, initialBlind),
+        initialRng
+      )
+
+    Run(
+      seed = seed,
+      rng = nextRng,
+      ante = initialAnte,
+      blind = initialBlind,
+      bankroll = startMoney,
+      jokers = Vector.empty,
+      phase = Phase.InEncounter(encounter),
+      trace = Vector.empty
+    )
 
   /** Computes the target score for the given Ante and Blind.
     *
