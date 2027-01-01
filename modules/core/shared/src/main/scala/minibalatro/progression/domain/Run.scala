@@ -54,8 +54,74 @@ final case class Run(
     phase: Phase,
     trace: Vector[Step]
 ):
-  def handle(move: Move): Either[MoveError, Run] = ???
-  def isValid: Boolean                           = ???
+  /** Applies a move according to the current run phase.
+    *
+    * @param move
+    *   the action requested by the player
+    * @return
+    *   the updated run or a domain error if the move is rejected
+    */
+  def handle(move: Move): Either[MoveError, Run] =
+    (phase, move) match
+      case (_, Move.NewRun(newSeed)) =>
+        Right(Run.start(newSeed))
+
+      case (Phase.InEncounter(_), Move.Play(_)) =>
+        ???
+
+      case (Phase.InEncounter(encounter), Move.Discard(picks)) =>
+        discardWith(picks)(encounter.discard)
+
+      case (Phase.InEncounter(_), Move.SwapJokers(a, b)) =>
+        swapJokers(a, b)
+
+      case (Phase.InShop(_, _), Move.SwapJokers(a, b)) =>
+        swapJokers(a, b)
+
+      case (Phase.InShop(_, _), Move.Buy(_)) =>
+        ???
+
+      case (Phase.InShop(_, _), Move.Sell(_)) =>
+        ???
+
+      case (Phase.InShop(_, _), Move.Reroll) =>
+        ???
+
+      case (Phase.InShop(_, _), Move.LeaveShop) =>
+        ???
+
+      case _ =>
+        Left(RunError.NotNow)
+
+  /** Swaps two owned Jokers while preserving the original run. */
+  private def swapJokers(a: Int, b: Int): Either[RunError, Run] =
+    for
+      first  <- jokers.lift(a).toRight(RunError.NoSuchJoker(a))
+      second <- jokers.lift(b).toRight(RunError.NoSuchJoker(b))
+    yield copy(
+      jokers = jokers.updated(a, second).updated(b, first)
+    )
+
+  /** Applies a discard using the supplied encounter operation.
+    *
+    * @param picks
+    *   the positions of the cards selected for discard
+    * @param discard
+    *   the operation responsible for processing the discard
+    * @return
+    *   the updated run or an encounter error
+    */
+  private[domain] def discardWith(picks: List[Int])(
+      discard: (List[Int], Vector[Joker]) => Either[EncounterError, (Encounter, Vector[Joker])]
+  ): Either[EncounterError, Run] =
+    discard(picks, jokers).map { case (updatedEncounter, updatedJokers) =>
+      copy(
+        phase = Phase.InEncounter(updatedEncounter),
+        jokers = updatedJokers
+      )
+    }
+
+  def isValid: Boolean = ???
 
 object Run:
   val antes: Int          = 8
